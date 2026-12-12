@@ -1,0 +1,8 @@
+[Shell]
+navigationPanelEnabled=false
+gesturePanelEnabled=true
+alwaysShowKeyboardToggleOnNavigationPanel=false
+
+[MobileShell]
+navigationPanelEnabled=false
+gesturePanelEnabled=true

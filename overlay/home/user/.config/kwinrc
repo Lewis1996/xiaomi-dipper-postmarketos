@@ -1,0 +1,6 @@
+[Plugins]
+mobiletaskswitcherEnabled=true
+kwin4_effect_mobiletaskswitcherEnabled=true
+
+[ effect-mobiletaskswitcher ]
+Enabled=true

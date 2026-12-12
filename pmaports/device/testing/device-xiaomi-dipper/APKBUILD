@@ -20,22 +20,12 @@ pkgver=1
 # r2: ship the RNDIS gadget fixup (service+timer) and mask usb-signaller,
 #     so the phone always enumerates as a USB NIC after boot.
 # r1: RNDIS USB network + console=tty0/loglevel=8 for visible debug output
-pkgrel=5
+pkgrel=11
 url="https://wiki.nura.eco/wiki/Xiaomi_Mi_8_(SDM845)_(xiaomi-dipper,_xiaomi-equuleus,_xiaomi-ursa)"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck !strip"
-depends="
-	alsa-ucm-conf-sdm845
-	firmware-xiaomi-beryllium
-	hexagonrpcd
-	linux-firmware-qcom
-	linux-postmarketos-qcom-sdm845-dipper
-	mkbootimg
-	postmarketos-base
-	soc-qcom
-	soc-qcom-modem
-"
+depends="alsa-ucm-conf-sdm845 firmware-xiaomi-beryllium hexagonrpcd linux-firmware-qcom linux-postmarketos-qcom-sdm845-dipper mkbootimg postmarketos-base soc-qcom soc-qcom-modem gtk-layer-shell font-noto-cjk plasma-workspace-lang kwin-lang kio-lang ki18n-lang systemsettings-lang dolphin-lang kclock-lang plasma-dialer-lang plasma-phonebook-lang qmlkonsole-lang discover-backend-apk appstream=1.2.3-r0 systemd-logind calindori"
 makedepends="devicepkg-dev"
 install="$pkgname.post-install"
 source="

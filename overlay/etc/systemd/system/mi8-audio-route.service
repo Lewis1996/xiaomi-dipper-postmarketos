@@ -1,0 +1,11 @@
+[Unit]
+Description=Mi 8 speaker audio route
+After=sound.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/bin/mi8-audio-route.sh
+
+[Install]
+WantedBy=multi-user.target

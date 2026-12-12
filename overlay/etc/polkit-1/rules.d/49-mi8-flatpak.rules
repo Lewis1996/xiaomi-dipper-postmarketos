@@ -1,0 +1,7 @@
+// Mi 8: 单用户设备，允许 user 执行 flatpak 系统级安装/更新
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.Flatpak.") === 0 &&
+        subject.user == "user") {
+        return polkit.Result.YES;
+    }
+});

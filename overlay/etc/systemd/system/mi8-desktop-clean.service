@@ -1,0 +1,12 @@
+[Unit]
+Description=Mi 8: keep only Plasma desktop (remove phosh/GNOME leftovers)
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/bin/mi8-desktop-clean.sh
+
+[Install]
+WantedBy=multi-user.target

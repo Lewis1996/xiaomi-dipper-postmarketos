@@ -58,21 +58,55 @@ because `AIF1_PB` is already bound to `SLIM Playback 1` (and AIF2_PB to
 `SLIMBUS_1_RX` cannot be started either: `AFE enable for port 0x4002 failed -22` —
 this board only has the SLIMBUS_0 instance wired to the WCD9340.
 
-## 4. Voice calls (current dead end)
+## 4. Voice calls — solved in userspace
 
-sdm845 calls go through `q6voiced`, not through a normal PCM. It needs
-`/usr/share/q6voiced/q6voiced.conf`, otherwise systemd silently skips the service:
+sdm845 calls go through `q6voiced`, not a normal PCM. It needs
+`/usr/share/q6voiced/q6voiced.conf` (otherwise systemd skips it with
+`ConditionPathExists=... was not met`). Correct content: `q6voice_card=0`,
+`q6voice_device=4` (VoiceMMode1 = `hw:0,4`).
 
-```
-ConditionPathExists=/usr/share/q6voiced/q6voiced.conf was not met
-```
+The earlier "no TX voice mixer" analysis was about the `VoiceMMode1` DPCM link —
+that link stays **cpu-only** on purpose (never add platform/codec, see §3). Calls
+are actually carried over **SLIMBUS_0 / AIF1** via `MultiMedia2` (`hw:0,1`), which
+*does* have both directions:
 
-Correct content: `q6voice_card=0`, `q6voice_device=4` (VoiceMMode1 = `hw:0,4`).
+- downlink: `SLIMBUS_0_RX Audio Mixer MultiMedia2 → SLIM RX0 MUX (AIF1_PB) → RX INT0_1 MIX1 INP0 (RX0) → earpiece`
+- uplink: `AMIC → ADC3 → DEC0 → CDC_IF TX0 MUX → AIF1_CAP Mixer SLIM TX0 → SLIMBUS_0_TX → CS-VOICE → modem`
 
-But even then `Failed to open tx: Invalid argument` — and the reason is in the
-kernel: `q6routing` registers only RX voice mixers (`SLIMBUS_0_RX Voice Mixer
-VoiceMMode1` and friends), there is **no TX equivalent**, so capture has no DPCM
-backend. This is the blocker; it needs a driver change, not a config change.
+`mi8-callaudio-watch.service` polls `mmcli -m 0 --voice-list-calls` and calls
+`mi8-callaudio.sh start|stop`. Two gotchas cost a lot of time:
+
+1. **root cannot talk to the user's PulseAudio.** `pactl` must run as `user`
+   (`runuser -u user -- env XDG_RUNTIME_DIR=/run/user/10000 ... pactl`).
+   Otherwise it silently fails with `XDG_RUNTIME_DIR ... belongs to uid 10000`.
+2. **Mixer control names** are `DEC0`, `ADC3`, `RX0 Digital` (not `DEC0 Volume`,
+   `ADC3 Volume`, `RX0 Digital Volume`). Wrong names are swallowed by `|| true`.
+
+Also note the service must **not** declare `Requires=modemmanager.service` — there
+is no unit with that name on this system, so start fails with rc=5.
+
+## 9. Discover / AppStream
+
+- `libAppStreamQt.so.3` needs appstream 1.2.3 symbols; pmOS edge ships 1.2.1, so
+  the backend fails to load. The device package pins `appstream=1.2.3-r0`.
+- The AppStream catalog lives at `https://appstream.alpinelinux.org/data/edge/<repo>/Components-aarch64.xml.gz`.
+  `main` is tiny (~8 KB); `community` is the real catalog (~5.7 MB). Put both under
+  `/var/lib/swcatalog/xml/`. `appstream.alpinelinux.org` may be unreachable from the
+  device; fetch on the host and push via SSH.
+- Discover's apk backend calls `apk` through a KAuth helper, which returns non-zero
+  if any apk trigger fails. On split images `postmarketos-mkinitfs` fails because
+  `/boot` is empty (`boot-deploy: No kernel found`). The empty `/in-pmbootstrap`
+  marker makes the trigger skip and `apk` return 0.
+- Flatpak system operations need polkit authorization for the single `user` account
+  (rule `49-mi8-flatpak.rules`), otherwise `Deploy not allowed for user`.
+
+## 10. WPS Office on aarch64
+
+The Flatpak `cn.wps.wps_365` (stable) SIGSEGVs immediately on this device.
+Attempts that did not help: `QT_QPA_PLATFORM=xcb`, `QT_X11_NO_MITSHM=1`,
+`QT_IM_MODULE=simple`, `--unshare=network`, exposing host fonts. strace shows the
+crash after `/etc/resolv.conf` / `/etc/hosts` reads; gdb could not resolve the
+stripped stack. Likely an upstream Flatpak/old-Qt5 incompatibility on ARM. Not fixed.
 
 ## 5. Charge limit is a moving target
 

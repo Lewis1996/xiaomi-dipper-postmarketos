@@ -1,0 +1,7 @@
+// Mi 8: 单用户设备，Discover 的 apk 后端允许直接授权
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.kde.discover.alpineapkbackend.") === 0 &&
+        subject.user == "user") {
+        return polkit.Result.YES;
+    }
+});

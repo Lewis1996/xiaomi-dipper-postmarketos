@@ -10,7 +10,7 @@
 ## 1. Point pmbootstrap at a pmaports checkout
 
 ```bash
-pmbootstrap init          # device: xiaomi, codename: dipper, UI: gnome, systemd: yes
+pmbootstrap init          # device: xiaomi, codename: dipper, UI: none (Plasma Mobile is installed by the device package), systemd: yes
 pmbootstrap config aports   # prints the pmaports path, e.g. ~/.local/var/pmbootstrap/cache_git/pmaports
 ```
 

@@ -12,9 +12,9 @@ cset "MultiMedia3 Mixer SLIMBUS_0_TX" 1
 cset "AIF1_CAP Mixer SLIM TX0" 1
 cset "CDC_IF TX0 MUX" DEC0
 cset "ADC MUX0" AMIC
-cset "DEC0 Volume" 84
+cset "DEC0" 84
 cset "AMIC MUX0" ADC3
-cset "ADC3 Volume" 12
+cset "ADC3" 12
 
 logger -t mi8-mic "capture route applied (AMIC->ADC3->DEC0->SLIM TX0->MM3)"
 exit 0

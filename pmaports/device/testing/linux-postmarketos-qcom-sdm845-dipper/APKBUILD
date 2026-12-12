@@ -348,7 +348,7 @@ pkgver=7.1_rc1
 #       0xff 会打开额外的扫描模式，正是把 Mi 8 触摸弄成幽灵触控的原因；
 #       上游 v6 与实测均确认 0x01 正确。arm 顺序：CONTROL_READY -> IER=0x41 -> sense-on。
 #       改这段前先读 docs/PROGRESS.md，别再按 0xff/0x93 试。
-pkgrel=109
+pkgrel=110
 pkgdesc="Mainline SDM845 kernel with Xiaomi Mi 8 (dipper) DTS and Samsung EA8074 panel"
 arch="aarch64"
 _carch="arm64"
@@ -387,6 +387,7 @@ source="
 	sdm845-xiaomi-dipper.dts
 	panel-samsung-ea8074.c
 	stmfts-touch.patch
+	qcom-scm-ignore-assign-failure.patch
 "
 builddir="$srcdir/linux-$_tag"
 
@@ -458,4 +459,5 @@ cfa36909513e2659e86af3de706f2f160bfeeeb9132c494fc4274f68e8f7cbf46d33b5b0d4ed147e
 8c4ea2bc8570bd7e833f8c94bad160b767dd9643e759b953c17e6e7fe79ffedee1d1d61dc0fd46bb5c513b3446fb783f16739a8e0752659c13b54501170ace88  sdm845-xiaomi-dipper.dts
 291d8adcda4e7be1a9643bae8c91b2ad4b360905d4b57d99085d2cf69093b06662c3ecd2cff68ab8b3a9d7460df3a1c27e6b82e0b52c1070a014f959563f482a  panel-samsung-ea8074.c
 41f0c9ff8ca94bdf790da3791048143fc31ab30a9ff177085f2768c44805b2284b28cdd6b9e74376881f86423cdaf55c7fb8ecff30e2b08c208d4b18718f19c6  stmfts-touch.patch
+3bb842189f93c28f6a3064a8a74afc0dea974f50fc16cdba6b566e3046bf8716b265629b88b7198d7e7da22f92cd45482f076ae34b157e58dc861c3dc3dd2b74  qcom-scm-ignore-assign-failure.patch
 "

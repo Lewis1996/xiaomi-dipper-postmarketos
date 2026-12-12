@@ -1,0 +1,12 @@
+[Unit]
+Description=Mi 8 voice call audio route watcher
+After=modemmanager.service sound.target
+[Service]
+Type=simple
+Environment=XDG_RUNTIME_DIR=/run/user/10000
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/10000/bus
+ExecStart=/bin/sh /usr/local/bin/mi8-callaudio-watch.sh
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=multi-user.target
