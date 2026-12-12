@@ -58,8 +58,8 @@ sudo ./scripts/build.sh
 Flash (bootloader unlocked):
 
 ```bash
-fastboot flash boot   out/nura-boot.img
-fastboot flash userdata out/nura-rootfs.img   # destructive, wipes data
+fastboot flash boot     out/boot.img
+fastboot flash userdata out/rootfs.img   # destructive, wipes data
 fastboot reboot
 ```
 
